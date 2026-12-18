@@ -51,6 +51,45 @@ msr::Params MinimalSimpleReverbAudioProcessor::readParams() const
     return p;
 }
 
+msr::PresetValues MinimalSimpleReverbAudioProcessor::currentValues() const
+{
+    auto get = [this] (const char* id) { return apvts.getRawParameterValue (id)->load(); };
+    return { get (ids::room), get (ids::stereo), get (ids::damping), get (ids::wet) };
+}
+
+void MinimalSimpleReverbAudioProcessor::applyPreset (const msr::PresetValues& v, const juce::String& name)
+{
+    auto set = [this] (const char* id, float value) {
+        if (auto* p = apvts.getParameter (id))
+        {
+            p->beginChangeGesture();
+            p->setValueNotifyingHost (p->convertTo0to1 (value));
+            p->endChangeGesture();
+        }
+    };
+    set (ids::room, v.room);
+    set (ids::stereo, v.stereo);
+    set (ids::damping, v.damping);
+    set (ids::wet, v.wet);
+    tagPreset (name, v);
+}
+
+void MinimalSimpleReverbAudioProcessor::tagPreset (const juce::String& name, const msr::PresetValues& v)
+{
+    apvts.state.setProperty ("preset", name, nullptr);
+    apvts.state.setProperty ("presetVals", juce::String (v.room) + "," + juce::String (v.stereo) + ","
+                                               + juce::String (v.damping) + "," + juce::String (v.wet), nullptr);
+}
+
+bool MinimalSimpleReverbAudioProcessor::presetStillMatches() const
+{
+    msr::PresetValues ref = msr::factoryPresets()[0].v;
+    const auto tok = juce::StringArray::fromTokens (apvts.state.getProperty ("presetVals", {}).toString(), ",", "");
+    if (tok.size() == 4)
+        ref = { tok[0].getFloatValue(), tok[1].getFloatValue(), tok[2].getFloatValue(), tok[3].getFloatValue() };
+    return ref.nearlyEquals (currentValues());
+}
+
 void MinimalSimpleReverbAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
 {
     reverb.prepare (sampleRate, std::max (samplesPerBlock, 512));

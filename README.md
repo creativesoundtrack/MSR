@@ -1,6 +1,6 @@
 # Minimal Simple Reverb
 
-**Creative Audio Tools** - versione **1.0.2** - gratuito.
+**Creative Audio Tools** - versione **1.0.3** - gratuito.
 
 Riverbero stereo minimale con soli quattro controlli:
 
@@ -10,6 +10,18 @@ Riverbero stereo minimale con soli quattro controlli:
 | **Stereo** | Apertura stereo della coda (0 % = mono, 80 % = naturale, 100 % = leggermente piu' ampia) |
 | **Damping** | Quanto velocemente si spengono gli alti (0 % = brillante, 100 % = scuro) |
 | **Wet** | Bilanciamento dry/wet (0 % = solo segnale originale, 100 % = solo riverbero) |
+
+## Preset
+Menu in alto: 8 preset di fabbrica + i preset dell'utente. **SAVE** salva i 4 valori in un file `.catmsr`, **LOAD** ne apre uno qualsiasi.
+Cartella dei preset utente (proposta da SAVE, letta dal menu):
+- Windows: `%APPDATA%\Creative Audio Tools\Minimal Simple Reverb\Presets`
+- macOS: `~/Library/Application Support/Creative Audio Tools/Minimal Simple Reverb/Presets`
+- Linux: `~/.config/Creative Audio Tools/Minimal Simple Reverb/Presets`
+
+Formato `.catmsr` (JSON, valori 0-100 = percentuale dei knob):
+
+    { "format": "catmsr", "version": 1, "plugin": "Minimal Simple Reverb", "name": "My Hall",
+      "room": 65, "stereo": 85, "damping": 40, "wet": 25 }
 
 Formati: VST3 (Windows, macOS, Linux) e AU (macOS). Solo stereo. Nessuna licenza, nessuna attivazione, nessuna rete.
 Doppio clic su un knob = valore predefinito (Room 50 %, Stereo 80 %, Damping 40 %, Wet 25 %).

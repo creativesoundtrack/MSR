@@ -3,6 +3,7 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "DSP/MinimalReverb.h"
+#include "Presets.h"
 
 namespace msr::ids
 {
@@ -43,6 +44,13 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     juce::AudioProcessorValueTreeState apvts;
+
+    // Presets: values are applied through the host parameters (undo / automation friendly).
+    msr::PresetValues currentValues() const;
+    void applyPreset (const msr::PresetValues&, const juce::String& name);
+    juce::String presetName() const { return apvts.state.getProperty ("preset", "Default").toString(); }
+    void tagPreset (const juce::String& name, const msr::PresetValues& v);   // remembers which preset the knobs came from
+    bool presetStillMatches() const;                                         // false as soon as a knob moved away from it
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();

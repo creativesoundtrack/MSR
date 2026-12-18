@@ -35,6 +35,16 @@ public:
         setColour (juce::Slider::textBoxOutlineColourId, juce::Colours::transparentBlack);
         setColour (juce::Slider::textBoxHighlightColourId, col::amber.withAlpha (0.4f));
         setColour (juce::Label::textColourId, col::text);
+        setColour (juce::ComboBox::backgroundColourId, col::panelHi);
+        setColour (juce::ComboBox::outlineColourId, col::border);
+        setColour (juce::ComboBox::textColourId, col::text);
+        setColour (juce::ComboBox::arrowColourId, col::amber);
+        setColour (juce::PopupMenu::backgroundColourId, col::panelHi);
+        setColour (juce::PopupMenu::textColourId, col::text);
+        setColour (juce::PopupMenu::highlightedBackgroundColourId, col::amber.withAlpha (0.25f));
+        setColour (juce::PopupMenu::highlightedTextColourId, col::text);
+        setColour (juce::TextButton::buttonColourId, col::panelHi);
+        setColour (juce::TextButton::textColourOffId, col::text);
         setColour (juce::TextEditor::backgroundColourId, col::bg);
         setColour (juce::TextEditor::textColourId, col::text);
         setColour (juce::TextEditor::outlineColourId, col::border);
@@ -82,5 +92,30 @@ public:
         g.setColour (active ? col::amber : col::textDim);
         g.fillPath (p, juce::AffineTransform::rotation (angle).translated (c.x, c.y));
     }
+
+    void drawButtonBackground (juce::Graphics& g, juce::Button& b, const juce::Colour&, bool highlighted, bool down) override
+    {
+        auto r = b.getLocalBounds().toFloat().reduced (0.5f);
+        g.setColour (down ? col::amber.withAlpha (0.25f) : (highlighted ? col::panelHi.brighter (0.12f) : col::panelHi));
+        g.fillRoundedRectangle (r, 5.0f);
+        g.setColour (highlighted ? col::amber.withAlpha (0.7f) : col::border);
+        g.drawRoundedRectangle (r, 5.0f, 1.0f);
+    }
+    juce::Font getTextButtonFont (juce::TextButton&, int) override { return fontOf (13.0f, true); }
+
+    void drawComboBox (juce::Graphics& g, int w, int h, bool, int, int, int, int, juce::ComboBox& box) override
+    {
+        auto r = juce::Rectangle<float> (0, 0, (float) w, (float) h).reduced (0.5f);
+        g.setColour (col::panelHi);
+        g.fillRoundedRectangle (r, 5.0f);
+        g.setColour (box.hasKeyboardFocus (true) ? col::amber : col::border);
+        g.drawRoundedRectangle (r, 5.0f, 1.0f);
+        juce::Path arrow;
+        const float ax = (float) w - 16.0f, ay = (float) h * 0.5f;
+        arrow.addTriangle (ax - 4.0f, ay - 2.0f, ax + 4.0f, ay - 2.0f, ax, ay + 3.0f);
+        g.setColour (col::amber);
+        g.fillPath (arrow);
+    }
+    juce::Font getComboBoxFont (juce::ComboBox&) override { return fontOf (13.0f); }
 };
 } // namespace msr::ui
